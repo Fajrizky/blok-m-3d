@@ -1,0 +1,15 @@
+{
+  "name": "blok-m-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1:1 3D rebuild of Kelurahan Melawai / Blok M, Jakarta Selatan from OpenStreetMap (Vue 2 + Three.js + GSAP + Howler). Zero dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}
