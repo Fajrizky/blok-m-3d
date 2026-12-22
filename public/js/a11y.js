@@ -4,6 +4,8 @@
 
   var LABELS = {
     id: {
+      footer:
+        "Kelurahan Melawai · Blok M 3D. Data peta © kontributor OpenStreetMap (ODbL). Konsep visual: Chartogne-Taillet, mesin 3D: Immersive Garden.",
       nav: 'Navigasi keyboard',
       menu: 'Buka menu',
       sound: 'Suara',
@@ -20,6 +22,8 @@
         'Peta 3D interaktif Kelurahan Melawai dan Blok M, Jakarta Selatan. Gunakan tautan navigasi keyboard untuk menjelajah.',
     },
     en: {
+      footer:
+        "Kelurahan Melawai · Blok M 3D. Map data © OpenStreetMap contributors (ODbL). Visual concept: Chartogne-Taillet, 3D engine: Immersive Garden.",
       nav: 'Keyboard navigation',
       menu: 'Open menu',
       sound: 'Sound',
@@ -36,6 +40,8 @@
         'Interactive 3D map of Kelurahan Melawai and Blok M, South Jakarta. Use the keyboard navigation links to explore.',
     },
     fr: {
+      footer:
+        "Kelurahan Melawai · Blok M 3D. Données cartographiques © contributeurs OpenStreetMap (ODbL). Concept visuel : Chartogne-Taillet, moteur 3D : Immersive Garden.",
       nav: 'Navigation clavier',
       menu: 'Ouvrir le menu',
       sound: 'Son',
@@ -52,6 +58,8 @@
         'Carte 3D interactive du Kelurahan Melawai et de Blok M, Jakarta Sud. Utilisez les liens de navigation clavier pour explorer.',
     },
     jp: {
+      footer:
+        "ケルラハン・メラワイ · ブロックM 3D。地図データ © OpenStreetMap コントリビューター（ODbL）。ビジュアルコンセプト：Chartogne-Taillet、3Dエンジン：Immersive Garden。",
       nav: 'キーボード操作',
       menu: 'メニューを開く',
       sound: 'サウンド',
@@ -189,6 +197,21 @@
       a.setAttribute('href', links[k][0]);
       a.textContent = links[k][1];
     });
+
+    // Footer landmark: reuse the real footer when the page has one, otherwise add a screen-reader footer
+    var realFooter = document.querySelector('footer.footer');
+    var siteFooter = document.getElementById('site-footer');
+    if (realFooter) {
+      if (siteFooter) siteFooter.parentNode.removeChild(siteFooter);
+    } else if (!siteFooter) {
+      siteFooter = document.createElement('footer');
+      siteFooter.id = 'site-footer';
+      siteFooter.className = 'sr-only';
+      siteFooter.textContent = L.footer;
+      document.body.appendChild(siteFooter);
+    } else {
+      siteFooter.textContent = L.footer;
+    }
 
     // Canvas: accessible name + fallback text for screen readers
     var c = document.querySelector('.scene canvas');
