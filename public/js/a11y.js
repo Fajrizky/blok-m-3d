@@ -4,6 +4,9 @@
 
   var LABELS = {
     id: {
+      fallbackTitle: "Peta 3D tidak dapat dimuat",
+      fallbackBody: "Browser ini tidak mendukung WebGL atau aset peta 3D gagal dimuat. Semua konten tetap tersedia sebagai halaman biasa:",
+      fallbackReload: "Muat ulang",
       footer:
         "Kelurahan Melawai · Blok M 3D. Data peta © kontributor OpenStreetMap (ODbL). Konsep visual: Chartogne-Taillet, mesin 3D: Immersive Garden.",
       nav: 'Navigasi keyboard',
@@ -22,6 +25,9 @@
         'Peta 3D interaktif Kelurahan Melawai dan Blok M, Jakarta Selatan. Gunakan tautan navigasi keyboard untuk menjelajah.',
     },
     en: {
+      fallbackTitle: "The 3D map could not load",
+      fallbackBody: "This browser does not support WebGL, or the 3D map assets failed to load. All content is still available as regular pages:",
+      fallbackReload: "Reload",
       footer:
         "Kelurahan Melawai · Blok M 3D. Map data © OpenStreetMap contributors (ODbL). Visual concept: Chartogne-Taillet, 3D engine: Immersive Garden.",
       nav: 'Keyboard navigation',
@@ -40,6 +46,9 @@
         'Interactive 3D map of Kelurahan Melawai and Blok M, South Jakarta. Use the keyboard navigation links to explore.',
     },
     fr: {
+      fallbackTitle: "La carte 3D n'a pas pu se charger",
+      fallbackBody: "Ce navigateur ne prend pas en charge WebGL, ou les ressources de la carte 3D n'ont pas pu être chargées. Tout le contenu reste disponible en pages classiques :",
+      fallbackReload: "Recharger",
       footer:
         "Kelurahan Melawai · Blok M 3D. Données cartographiques © contributeurs OpenStreetMap (ODbL). Concept visuel : Chartogne-Taillet, moteur 3D : Immersive Garden.",
       nav: 'Navigation clavier',
@@ -58,6 +67,9 @@
         'Carte 3D interactive du Kelurahan Melawai et de Blok M, Jakarta Sud. Utilisez les liens de navigation clavier pour explorer.',
     },
     jp: {
+      fallbackTitle: "3Dマップを読み込めませんでした",
+      fallbackBody: "このブラウザは WebGL に対応していないか、3Dマップの読み込みに失敗しました。すべてのコンテンツは通常のページとして利用できます:",
+      fallbackReload: "再読み込み",
       footer:
         "ケルラハン・メラワイ · ブロックM 3D。地図データ © OpenStreetMap コントリビューター（ODbL）。ビジュアルコンセプト：Chartogne-Taillet、3Dエンジン：Immersive Garden。",
       nav: 'キーボード操作',
@@ -100,6 +112,55 @@
   var paused = false;
   var autoPaused = false;
   var bar = null;
+  var bootTime = Date.now();
+  var fallbackShown = false;
+
+  function hasWebGL() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showFallback() {
+    if (fallbackShown || !document.body) return;
+    fallbackShown = true;
+    var L = LABELS[locale()] || LABELS.en;
+    var loc = locale();
+    var panel = document.createElement('div');
+    panel.className = 'a11y-fallback';
+    panel.setAttribute('role', 'alert');
+    panel.innerHTML =
+      '<h2 class="a11y-fallback-title"></h2>' +
+      '<p class="a11y-fallback-body"></p>' +
+      '<nav class="a11y-fallback-links" aria-label="">' +
+      '<a data-l="history"></a><a data-l="places"></a><a data-l="contact"></a><a data-l="legal"></a>' +
+      '</nav>' +
+      '<button type="button" class="a11y-fallback-reload"></button>';
+    panel.querySelector('.a11y-fallback-title').textContent = L.fallbackTitle;
+    panel.querySelector('.a11y-fallback-body').textContent = L.fallbackBody;
+    panel.querySelector('.a11y-fallback-links').setAttribute('aria-label', L.nav);
+    var links = {
+      history: ['/' + loc + '/history', L.history],
+      places: ['/' + loc + '/vin/blok-m-square', L.places],
+      contact: ['/' + loc + '/contact', L.contact],
+      legal: ['/' + loc + '/legal-notice', L.legal],
+    };
+    Object.keys(links).forEach(function (k) {
+      var el = panel.querySelector('[data-l="' + k + '"]');
+      el.setAttribute('href', links[k][0]);
+      el.textContent = links[k][1];
+    });
+    var btn = panel.querySelector('.a11y-fallback-reload');
+    btn.textContent = L.fallbackReload;
+    btn.addEventListener('click', function () {
+      location.reload();
+    });
+    document.body.appendChild(panel);
+  }
+
 
   function reduceMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -232,6 +293,12 @@
           }
         } catch (e) {}
       }
+    }
+
+    // Error state: no WebGL support, or Home still has no experience after 20s
+    if (!fallbackShown) {
+      if (!hasWebGL()) showFallback();
+      else if (!window.experience && Date.now() - bootTime > 20000 && /^\/(fr|en|jp|id)\/?$/.test(location.pathname)) showFallback();
     }
 
     // Footer landmark: reuse the real footer when the page has one, otherwise add a screen-reader footer
