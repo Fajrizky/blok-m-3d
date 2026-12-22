@@ -1,0 +1,211 @@
+/* a11y.js: keyboard control bar for the 3D map. Loaded after the app bundle. */
+(function () {
+  'use strict';
+
+  var LABELS = {
+    id: {
+      nav: 'Navigasi keyboard',
+      menu: 'Buka menu',
+      sound: 'Suara',
+      soundOn: 'Suara aktif',
+      soundOff: 'Suara mati',
+      pause: 'Jeda animasi',
+      resume: 'Lanjutkan animasi',
+      map: 'Peta',
+      places: 'Daftar tempat',
+      history: 'Sejarah',
+      contact: 'Kontak',
+      legal: 'Informasi hukum',
+      canvas:
+        'Peta 3D interaktif Kelurahan Melawai dan Blok M, Jakarta Selatan. Gunakan tautan navigasi keyboard untuk menjelajah.',
+    },
+    en: {
+      nav: 'Keyboard navigation',
+      menu: 'Open menu',
+      sound: 'Sound',
+      soundOn: 'Sound on',
+      soundOff: 'Sound muted',
+      pause: 'Pause animation',
+      resume: 'Resume animation',
+      map: 'Map',
+      places: 'Places list',
+      history: 'History',
+      contact: 'Contact',
+      legal: 'Legal information',
+      canvas:
+        'Interactive 3D map of Kelurahan Melawai and Blok M, South Jakarta. Use the keyboard navigation links to explore.',
+    },
+    fr: {
+      nav: 'Navigation clavier',
+      menu: 'Ouvrir le menu',
+      sound: 'Son',
+      soundOn: 'Son activé',
+      soundOff: 'Son coupé',
+      pause: "Mettre l'animation en pause",
+      resume: "Reprendre l'animation",
+      map: 'Carte',
+      places: 'Liste des lieux',
+      history: 'Histoire',
+      contact: 'Contact',
+      legal: 'Informations légales',
+      canvas:
+        'Carte 3D interactive du Kelurahan Melawai et de Blok M, Jakarta Sud. Utilisez les liens de navigation clavier pour explorer.',
+    },
+    jp: {
+      nav: 'キーボード操作',
+      menu: 'メニューを開く',
+      sound: 'サウンド',
+      soundOn: 'サウンド オン',
+      soundOff: 'サウンド オフ',
+      pause: 'アニメーションを一時停止',
+      resume: 'アニメーションを再開',
+      map: '地図',
+      places: '場所一覧',
+      history: '歴史',
+      contact: 'お問合せ',
+      legal: '法的情報',
+      canvas:
+        'ケルラハン・メラワイとブロックMのインタラクティブ3Dマップ。キーボードのナビゲーションリンクで探索できます。',
+    },
+  };
+
+  function locale() {
+    var m = location.pathname.match(/^\/(fr|en|jp|id)(\/|$)/);
+    return m ? m[1] : 'en';
+  }
+
+  function vueRoot() {
+    var el = document.querySelector('#app');
+    return el && el.__vue__ ? el.__vue__ : null;
+  }
+
+  function sounds() {
+    try {
+      var v = window.experience.world.villages;
+      var cur = v.current || v.merfy || v.avize;
+      return cur && cur.navigation && cur.navigation.sounds;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var paused = false;
+  var bar = null;
+
+  function ensureBar() {
+    if (bar || !document.body) return;
+    bar = document.createElement('nav');
+    bar.className = 'a11y-bar';
+    bar.setAttribute('aria-label', '');
+    bar.innerHTML =
+      '<button type="button" class="a11y-item" data-a="menu"></button>' +
+      '<button type="button" class="a11y-item" data-a="sound" aria-pressed="false"></button>' +
+      '<button type="button" class="a11y-item" data-a="pause" aria-pressed="false"></button>' +
+      '<a class="a11y-item" data-l="map"></a>' +
+      '<a class="a11y-item" data-l="places"></a>' +
+      '<a class="a11y-item" data-l="history"></a>' +
+      '<a class="a11y-item" data-l="contact"></a>' +
+      '<a class="a11y-item" data-l="legal"></a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    bar.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('button') : null;
+      if (!btn) return;
+      var action = btn.getAttribute('data-a');
+      if (action === 'menu') {
+        var vm = vueRoot();
+        if (vm) vm.menuOpened = true;
+        try {
+          if (window.experience && typeof window.experience.trigger === 'function') window.experience.trigger('goMenu');
+        } catch (e) {}
+      } else if (action === 'sound') {
+        var snd = sounds();
+        if (snd && typeof snd.toggle === 'function') {
+          snd.toggle(true);
+          update();
+        }
+      } else if (action === 'pause') {
+        var exp = window.experience;
+        if (!exp || !exp.time) return;
+        try {
+          if (!paused) {
+            exp.time.stop();
+            paused = true;
+          } else {
+            exp.time.tick();
+            paused = false;
+          }
+          update();
+        } catch (e) {}
+      }
+    });
+  }
+
+  function update() {
+    ensureBar();
+    if (!bar) return;
+    var L = LABELS[locale()] || LABELS.en;
+    var loc = locale();
+    var hasExp = !!window.experience;
+
+    bar.setAttribute('aria-label', L.nav);
+    var q = function (sel) {
+      return bar.querySelector(sel);
+    };
+    var btnMenu = q('[data-a="menu"]');
+    var btnSound = q('[data-a="sound"]');
+    var btnPause = q('[data-a="pause"]');
+
+    btnMenu.textContent = L.menu;
+
+    var snd = sounds();
+    var isMuted = snd ? !!snd.muted : null;
+    if (isMuted === null) {
+      try {
+        isMuted = !!window.localStorage.getItem('muted');
+      } catch (e) {
+        isMuted = false;
+      }
+    }
+    btnSound.hidden = !hasExp;
+    btnSound.textContent = L.sound;
+    btnSound.setAttribute('aria-pressed', String(!!isMuted));
+    btnSound.setAttribute('aria-label', isMuted ? L.soundOff : L.soundOn);
+
+    btnPause.hidden = !hasExp;
+    btnPause.textContent = paused ? L.resume : L.pause;
+    btnPause.setAttribute('aria-pressed', String(paused));
+
+    var links = {
+      map: ['/' + loc, L.map],
+      places: ['/' + loc + '/vin/blok-m-square', L.places],
+      history: ['/' + loc + '/history', L.history],
+      contact: ['/' + loc + '/contact', L.contact],
+      legal: ['/' + loc + '/legal-notice', L.legal],
+    };
+    Object.keys(links).forEach(function (k) {
+      var a = q('[data-l="' + k + '"]');
+      if (!a) return;
+      a.setAttribute('href', links[k][0]);
+      a.textContent = links[k][1];
+    });
+
+    // Canvas: accessible name + fallback text for screen readers
+    var c = document.querySelector('.scene canvas');
+    if (c) {
+      if (!c.getAttribute('role')) c.setAttribute('role', 'img');
+      if (!c.getAttribute('aria-label')) c.setAttribute('aria-label', L.canvas);
+      if (c.textContent.indexOf(L.canvas) === -1) c.textContent = L.canvas;
+    }
+  }
+
+  // Keyboard pause button state must follow the scene's lifecycle.
+  function boot() {
+    update();
+    setInterval(update, 700);
+    window.addEventListener('popstate', update);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
