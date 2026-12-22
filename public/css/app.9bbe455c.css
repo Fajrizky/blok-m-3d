@@ -11,3 +11,6 @@ button.main-cta,button.close{background:none;border:0;padding:0;margin:0;font:in
 
 /* a11y: keep the contact page H1 available to assistive tech on mobile (visible layout unchanged) */
 @media (max-width:767px){.contact.page-gabarit h1[data-v-40938c23]{display:block!important;position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}}
+
+/* media: keep video fluid while exposing intrinsic dimensions */
+.video-component video.image-holder{width:100%;height:auto;display:block}
