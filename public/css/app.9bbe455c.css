@@ -27,3 +27,16 @@ button.main-cta,button.close{background:none;border:0;padding:0;margin:0;font:in
 .a11y-fallback-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .a11y-fallback-links a,.a11y-fallback-reload{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid #363832;background:#fdfcf5;color:#363832;text-decoration:none;font:inherit;cursor:pointer}
 .a11y-fallback-links a:hover,.a11y-fallback-reload:hover{background:#363832;color:#fdfcf5}
+
+/* a11y: mobile tap targets (44px minimum for small links) */
+@media (max-width:767px){
+  .intro .navigation a,.navigation[data-v-e6107ffe] a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+  .contact a.link-helper,.footer a,.page-not-found > a,a.wine-cta{display:inline-flex;align-items:center;min-height:44px}
+  a.map-cta,.main-cta{min-height:44px;min-width:44px;padding:6px;margin:-6px}
+  .main-menu a,.main-menu button{display:inline-flex;align-items:center;min-height:44px}
+  .main-menu .main-section a{min-width:44px}
+}
+
+/* a11y: mobile refinements (wine-cta tap height, 404 heading fits 390px) */
+@media (max-width:767px){.page-gabarit a.wine-cta{min-height:44px}.page-not-found .content span.block-404[data-v-32384bf7]{font-size:2.2rem;letter-spacing:.9em;margin-right:-.9em}}
+@media (max-width:767px){.main-menu .footer a{min-width:44px;justify-content:center}}
