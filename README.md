@@ -44,7 +44,7 @@ peta Kelurahan Melawai / Blok M (WebGL), audio ambient, lalu navigasi ke halaman
 blok-m-3d/
 ├── server.mjs                # static server zero-dep (SPA fallback, locale HTML, Range, LAN URL)
 ├── package.json              # scripts: start, dev, verify
-├── public/                   # aplikasi 3D (159 file, ~29 MB)
+├── public/                   # aplikasi 3D (156 file, ~29 MB; termasuk js/a11y.js)
 │   ├── index.html            # HTML EN
 │   ├── index-fr.html         # HTML FR (<html lang="fr">)
 │   ├── index-jp.html         # HTML JP (<html lang="jp">)
@@ -66,6 +66,8 @@ blok-m-3d/
 │   ├── glb-originals/        # 7 GLB original sebagai basis generator
 │   └── verify.mjs            # smoke test mandiri (coverage + HTTP)
 ├── ANALYSIS.md               # analisa teknis engine asli Chartogne-Taillet (referensi)
+├── DESIGN.md                 # arah desain, dials, palet/typography/motion/a11y + alasan
+├── anti-slop/                # audit-001 (temuan) + audit-002 (tindak lanjut)
 └── README.md
 ```
 
@@ -87,7 +89,7 @@ blok-m-3d/
 | Perintah | Fungsi |
 |---|---|
 | `npm start` / `npm run dev` | jalankan server di `0.0.0.0:4173` (`--port`, `--host`, `--verbose` opsional) |
-| `npm run verify` | smoke test mandiri: coverage 148 referensi aset, 159 file dilayani 200 + sha256 identik, routing 23 rute locale/404/SPA, Range, HEAD, 405, traversal |
+| `npm run verify` | smoke test mandiri: coverage 147 referensi aset, 156 file dilayani 200 + sha256 identik, routing 23 rute locale/404/SPA, Range, HEAD, 405, traversal |
 | `node scripts/theme-melawai.mjs` | bangun ulang 7 GLB + tekstur + pose kamera dari `scripts/melawai-plan.json` (jalankan `npm run verify` setelahnya) |
 
 `verify.mjs` tidak memakai manifest eksternal — ekspektasinya diturunkan langsung dari
@@ -99,3 +101,6 @@ isi `public/` saat ini, jadi tetap valid setelah regenerasi tema.
   dipakai project ini: stack & versi library, arsitektur Vue, state machine scene 3D,
   resource WebGL/audio, routing/i18n, perilaku server. (Data 12 parcelle & 7 wine di
   dokumen itu milik situs asli; konten di `public/` sudah diganti materi Blok M.)
+- [`DESIGN.md`](DESIGN.md) — arah desain, dials ENERGY/RHYTHM/MOTION, palet, tipografi,
+  aturan gerak, aturan aksesibilitas, alasan tiap keputusan, dan override owner.
+- [`anti-slop/`](anti-slop/) — audit antislop 20 temuan beserta laporan tindak lanjutnya.
