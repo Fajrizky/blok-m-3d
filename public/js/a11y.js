@@ -98,7 +98,12 @@
   }
 
   var paused = false;
+  var autoPaused = false;
   var bar = null;
+
+  function reduceMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function ensureBar() {
     if (bar || !document.body) return;
@@ -197,6 +202,37 @@
       a.setAttribute('href', links[k][0]);
       a.textContent = links[k][1];
     });
+
+    // Reduced motion: stop looping media, mute ambient sound and freeze the scene once it reaches free mode
+    if (reduceMotion()) {
+      var vids = document.querySelectorAll('video');
+      for (var vi = 0; vi < vids.length; vi++) {
+        var v = vids[vi];
+        if (!v.getAttribute('data-a11y-reduced')) {
+          v.setAttribute('data-a11y-reduced', '1');
+          v.autoplay = false;
+          v.removeAttribute('autoplay');
+          v.loop = false;
+          v.removeAttribute('loop');
+          try {
+            v.pause();
+          } catch (e) {}
+          v.controls = true;
+        }
+      }
+      if (hasExp && !autoPaused && !paused) {
+        try {
+          var cur = window.experience.world.villages.current;
+          if (cur && cur.navigation && cur.navigation.mode === 'free') {
+            window.experience.time.stop();
+            paused = true;
+            autoPaused = true;
+            var sndR = sounds();
+            if (sndR && !sndR.muted) sndR.mute();
+          }
+        } catch (e) {}
+      }
+    }
 
     // Footer landmark: reuse the real footer when the page has one, otherwise add a screen-reader footer
     var realFooter = document.querySelector('footer.footer');

@@ -14,3 +14,8 @@ button.main-cta,button.close{background:none;border:0;padding:0;margin:0;font:in
 
 /* media: keep video fluid while exposing intrinsic dimensions */
 .video-component video.image-holder{width:100%;height:auto;display:block}
+
+/* a11y: honour reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+}
