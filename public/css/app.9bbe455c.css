@@ -40,3 +40,9 @@ button.main-cta,button.close{background:none;border:0;padding:0;margin:0;font:in
 /* a11y: mobile refinements (wine-cta tap height, 404 heading fits 390px) */
 @media (max-width:767px){.page-gabarit a.wine-cta{min-height:44px}.page-not-found .content span.block-404[data-v-32384bf7]{font-size:2.2rem;letter-spacing:.9em;margin-right:-.9em}}
 @media (max-width:767px){.main-menu .footer a{min-width:44px;justify-content:center}}
+
+/* cookie banner: action row and small-screen wrapping */
+.cookie-actions{display:flex;align-items:center;gap:16px;white-space:nowrap}
+.cookie-banner .cookie-actions button{cursor:pointer;background:none;border:0;padding:10px 6px;font:inherit;color:inherit;min-height:44px}
+.cookie-banner .cookie-actions button:hover{color:#c23d2a}
+@media (max-width:1200px){.cookie-banner{height:auto;margin-bottom:0;padding:12px 20px;gap:12px;max-width:calc(100vw - 32px);box-sizing:border-box}.cookie-banner p{white-space:normal;margin-right:16px}}
